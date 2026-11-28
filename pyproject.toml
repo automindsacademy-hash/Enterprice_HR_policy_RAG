@@ -1,0 +1,49 @@
+[project]
+name = "rag"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+authors = [
+    { email = "mastermind5767@gmail.com" }
+]
+requires-python = ">=3.11"
+dependencies = [
+    "alembic>=1.20.1",
+    "arize-phoenix-evals>=0.17.0",
+    "async>=0.6.2",
+    "datasets>=3.0.0",
+    "httpx>=0.28.1",
+    "langchain>=0.3.0",
+    "langchain-core>=0.3.0",
+    "langchain-openai>=1.7.3",
+    "langchain-postgres>=0.0.12",
+    "langchain-text-splitters>=0.3.0",
+    "msal>=1.39.0",
+    "openpyxl>=3.1.5",
+    "psycopg[binary]>=3.2.0",
+    "pydantic>=2.13.4",
+    "pypdf>=6.21.4",
+    "python-dotenv>=1.2.3",
+    "ragas>=0.2.0",
+    "requests>=2.34.2",
+    "streamlit>=1.40.0",
+    "langfuse>=2.50.0",
+    "opentelemetry-api>=1.25.0",
+    "opentelemetry-sdk>=1.25.0",
+    "opentelemetry-exporter-otlp>=1.25.0",
+    "prometheus-client>=0.20.0",
+    "psutil>=6.0.0",
+    "python-logging-loki>=0.3.1",
+    "nemoguardrails>=0.24.1",
+    "fastapi>=0.162.5",
+    "uvicorn>=0.54.0",
+    "opentelemetry-exporter-otlp-proto-http>=1.45.2",
+]
+
+[project.scripts]
+rag = "rag:main"
+rag-ingest = "rag.cli.ingest_cli:main"
+
+[build-system]
+requires = ["uv_build>=0.12.1,<0.13.0"]
+build-backend = "uv_build"

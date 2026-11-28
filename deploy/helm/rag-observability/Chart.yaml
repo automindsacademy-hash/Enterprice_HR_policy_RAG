@@ -1,0 +1,6 @@
+apiVersion: v2
+name: rag-observability
+description: Helm chart for deploying the SharePoint RAG Application with Langfuse, OpenTelemetry, Prometheus, Grafana, and Loki observability
+type: application
+version: 0.1.0
+appVersion: "1.0.0"

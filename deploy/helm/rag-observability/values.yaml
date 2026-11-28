@@ -1,0 +1,40 @@
+replicaCount: 1
+
+image:
+  repository: sharepoint-rag-app
+  pullPolicy: IfNotPresent
+  tag: "latest"
+
+service:
+  type: ClusterIP
+  uiPort: 8501
+  metricsPort: 8000
+
+observability:
+  serviceName: "rag-service"
+  environment: "production"
+  prometheus:
+    enabled: true
+    port: 8000
+    serviceMonitor:
+      enabled: true
+      interval: 15s
+  opentelemetry:
+    enabled: true
+    exporterOtlpEndpoint: "http://otel-collector:4318/v1/traces"
+  loki:
+    enabled: true
+    url: "http://loki:3100/loki/api/v1/push"
+  langfuse:
+    enabled: true
+    host: "https://cloud.langfuse.com"
+    publicKey: ""
+    secretKey: ""
+
+database:
+  connectionString: "postgresql://postgres:password@rag-postgres:5432/rag_db"
+
+openai:
+  apiKey: ""
+  embeddingModel: "text-embedding-3-small"
+  chatModel: "gpt-4o-mini"

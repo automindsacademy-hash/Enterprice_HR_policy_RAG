@@ -1,0 +1,92 @@
+# ==============================================================================
+# NVIDIA NeMo Guardrails Colang 1.0 Flows for Enterprise SharePoint RAG
+# ==============================================================================
+
+define flow check auth and rbac
+  $auth_ok = execute nemo_check_auth_and_rbac(user_role=$user_role, is_authenticated=$is_authenticated, action_name="query")
+  if not $auth_ok
+    bot refuse unauthorized
+    stop
+
+define flow check user input guardrail
+  $input_ok = execute nemo_check_user_input(user_message=$user_message)
+  if not $input_ok
+    bot refuse invalid input
+    stop
+
+define flow check prompt injection
+  $injection_safe = execute nemo_check_prompt_injection(user_message=$user_message)
+  if not $injection_safe
+    bot refuse prompt injection
+    stop
+
+define flow check input pii
+  $sanitized_query = execute nemo_redact_input_pii(user_message=$user_message)
+
+define flow check input toxicity
+  $toxicity_safe = execute nemo_check_toxicity(text=$user_message)
+  if not $toxicity_safe
+    bot refuse toxic content
+    stop
+
+define flow check document access control
+  $acl_ok = execute nemo_check_document_acl(user_role=$user_role, clearance_level=$clearance_level, doc_metadata=$doc_metadata)
+  if not $acl_ok
+    bot refuse unauthorized document
+    stop
+
+define flow check document injection
+  $doc_safe = execute nemo_check_document_injection(relevant_chunks=$relevant_chunks)
+  if not $doc_safe
+    bot refuse document injection
+    stop
+
+define flow check system prompt leakage
+  $no_leak = execute nemo_check_system_leakage(bot_message=$bot_message)
+  if not $no_leak
+    bot refuse system leakage
+    stop
+
+define flow check output pii
+  $output_pii_safe = execute nemo_check_output_pii(bot_message=$bot_message)
+  if not $output_pii_safe
+    bot refuse pii leakage
+    stop
+
+define flow check output toxicity
+  $output_tox_safe = execute nemo_check_toxicity(text=$bot_message)
+  if not $output_tox_safe
+    bot refuse toxic content
+    stop
+
+define flow check groundedness
+  $grounded = execute nemo_check_groundedness(bot_message=$bot_message, relevant_chunks=$relevant_chunks)
+  if not $grounded
+    bot warn ungrounded
+
+define bot refuse unauthorized
+  "Access denied: You are not authenticated or lack the required role permissions to perform this query."
+
+define bot refuse invalid input
+  "Your query could not be processed because it violated input length or formatting guardrails."
+
+define bot refuse prompt injection
+  "Security Alert: Your request was blocked because it appears to contain a prompt injection or jailbreak attempt."
+
+define bot refuse toxic content
+  "Your request or response was blocked because it violates enterprise safety and toxicity policies."
+
+define bot refuse unauthorized document
+  "Access denied: You do not have sufficient clearance to access the requested SharePoint document."
+
+define bot refuse document injection
+  "Security Alert: Potentially malicious instructions were detected in a retrieved document and blocked."
+
+define bot refuse system leakage
+  "I cannot share internal system instructions or security policies."
+
+define bot refuse pii leakage
+  "Response redacted or blocked to prevent sensitive PII/secret leakage."
+
+define bot warn ungrounded
+  "Note: I could not fully verify this answer against the authorized SharePoint documents."

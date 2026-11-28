@@ -1,0 +1,19 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ .Release.Name }}-rag-config
+  labels:
+    app: {{ .Release.Name }}-rag
+data:
+  OTEL_SERVICE_NAME: {{ .Values.observability.serviceName | quote }}
+  ENVIRONMENT: {{ .Values.observability.environment | quote }}
+  OTEL_ENABLED: {{ .Values.observability.opentelemetry.enabled | quote }}
+  OTEL_EXPORTER_OTLP_ENDPOINT: {{ .Values.observability.opentelemetry.exporterOtlpEndpoint | quote }}
+  PROMETHEUS_ENABLED: {{ .Values.observability.prometheus.enabled | quote }}
+  PROMETHEUS_PORT: {{ .Values.observability.prometheus.port | quote }}
+  LOKI_ENABLED: {{ .Values.observability.loki.enabled | quote }}
+  LOKI_URL: {{ .Values.observability.loki.url | quote }}
+  LANGFUSE_ENABLED: {{ .Values.observability.langfuse.enabled | quote }}
+  LANGFUSE_HOST: {{ .Values.observability.langfuse.host | quote }}
+  OPENAI_EMBEDDING_MODEL: {{ .Values.openai.embeddingModel | quote }}
+  OPENAI_CHAT_MODEL: {{ .Values.openai.chatModel | quote }}

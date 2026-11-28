@@ -1,0 +1,43 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ .Release.Name }}-rag
+  labels:
+    app: {{ .Release.Name }}-rag
+spec:
+  replicas: {{ .Values.replicaCount }}
+  selector:
+    matchLabels:
+      app: {{ .Release.Name }}-rag
+  template:
+    metadata:
+      labels:
+        app: {{ .Release.Name }}-rag
+      annotations:
+        prometheus.io/scrape: "true"
+        prometheus.io/port: {{ .Values.service.metricsPort | quote }}
+        prometheus.io/path: "/metrics"
+    spec:
+      containers:
+        - name: rag-app
+          image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          ports:
+            - name: http-ui
+              containerPort: {{ .Values.service.uiPort }}
+              protocol: TCP
+            - name: metrics
+              containerPort: {{ .Values.service.metricsPort }}
+              protocol: TCP
+          envFrom:
+            - configMapRef:
+                name: {{ .Release.Name }}-rag-config
+          env:
+            - name: PG_DATABASE_CONNECTION_STRING
+              value: {{ .Values.database.connectionString | quote }}
+            - name: OPENAI_API_KEY
+              value: {{ .Values.openai.apiKey | quote }}
+            - name: LANGFUSE_PUBLIC_KEY
+              value: {{ .Values.observability.langfuse.publicKey | quote }}
+            - name: LANGFUSE_SECRET_KEY
+              value: {{ .Values.observability.langfuse.secretKey | quote }}

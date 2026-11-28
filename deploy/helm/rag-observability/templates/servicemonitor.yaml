@@ -1,0 +1,16 @@
+{{- if and .Values.observability.prometheus.enabled .Values.observability.prometheus.serviceMonitor.enabled }}
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: {{ .Release.Name }}-rag-monitor
+  labels:
+    app: {{ .Release.Name }}-rag
+spec:
+  selector:
+    matchLabels:
+      app: {{ .Release.Name }}-rag
+  endpoints:
+    - port: metrics
+      path: /metrics
+      interval: {{ .Values.observability.prometheus.serviceMonitor.interval }}
+{{- end }}

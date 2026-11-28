@@ -1,0 +1,159 @@
+{
+  "title": "SharePoint RAG & System Infrastructure Dashboard",
+  "uid": "sharepoint-rag-observability",
+  "timezone": "browser",
+  "schemaVersion": 39,
+  "version": 3,
+  "refresh": "5s",
+  "panels": [
+    {
+      "id": 1,
+      "title": "CPU Time (User vs System Seconds)",
+      "type": "timeseries",
+      "gridPos": { "h": 7, "w": 6, "x": 0, "y": 0 },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "fieldConfig": { "defaults": { "unit": "s" } },
+      "targets": [
+        {
+          "expr": "system_cpu_time_seconds_total{mode=~\"user|system\"}",
+          "legendFormat": "System CPU ({{mode}})"
+        },
+        {
+          "expr": "rag_process_cpu_time_seconds_total",
+          "legendFormat": "RAG Process CPU Time"
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "title": "Available Memory",
+      "type": "gauge",
+      "gridPos": { "h": 7, "w": 6, "x": 6, "y": 0 },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "bytes",
+          "min": 0,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              { "color": "red", "value": null },
+              { "color": "yellow", "value": 2147483648 },
+              { "color": "green", "value": 4294967296 }
+            ]
+          }
+        }
+      },
+      "targets": [
+        {
+          "expr": "system_memory_available_bytes",
+          "legendFormat": "Available RAM"
+        },
+        {
+          "expr": "system_memory_total_bytes",
+          "legendFormat": "Total RAM"
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "title": "Disk Capacity (Free vs Used vs Total)",
+      "type": "stat",
+      "gridPos": { "h": 7, "w": 6, "x": 12, "y": 0 },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "fieldConfig": { "defaults": { "unit": "bytes" } },
+      "targets": [
+        {
+          "expr": "system_disk_capacity_total_bytes",
+          "legendFormat": "Total Capacity"
+        },
+        {
+          "expr": "system_disk_capacity_free_bytes",
+          "legendFormat": "Free Capacity"
+        },
+        {
+          "expr": "system_disk_capacity_used_bytes",
+          "legendFormat": "Used Capacity"
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "title": "Network Traffic Received (Rate & Total)",
+      "type": "timeseries",
+      "gridPos": { "h": 7, "w": 6, "x": 18, "y": 0 },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "fieldConfig": { "defaults": { "unit": "Bps" } },
+      "targets": [
+        {
+          "expr": "rate(system_network_receive_bytes_total[1m])",
+          "legendFormat": "Received Rate (B/s)"
+        },
+        {
+          "expr": "system_network_receive_bytes_total",
+          "legendFormat": "Total Received Bytes"
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "title": "LLM Token Count (Prompt, Completion, Total)",
+      "type": "stat",
+      "gridPos": { "h": 6, "w": 6, "x": 0, "y": 7 },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "targets": [
+        {
+          "expr": "sum by (token_type) (rag_llm_tokens_total)",
+          "legendFormat": "{{token_type}} tokens"
+        }
+      ]
+    },
+    {
+      "id": 6,
+      "title": "RAG & LLM Throughput (Queries/sec & Tokens/sec)",
+      "type": "timeseries",
+      "gridPos": { "h": 6, "w": 6, "x": 6, "y": 7 },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "targets": [
+        {
+          "expr": "rag_llm_tokens_per_second",
+          "legendFormat": "LLM Tokens / sec"
+        },
+        {
+          "expr": "rate(rag_queries_total[1m]) * 60",
+          "legendFormat": "Queries / min (RPM)"
+        }
+      ]
+    },
+    {
+      "id": 7,
+      "title": "RAG & LLM Stage Latency (Retrieval, Augmentation, Generation, End-to-End)",
+      "type": "timeseries",
+      "gridPos": { "h": 6, "w": 12, "x": 12, "y": 7 },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "fieldConfig": { "defaults": { "unit": "s" } },
+      "targets": [
+        {
+          "expr": "rate(rag_stage_duration_seconds_sum[5m]) / rate(rag_stage_duration_seconds_count[5m])",
+          "legendFormat": "Avg {{stage}} latency"
+        },
+        {
+          "expr": "histogram_quantile(0.95, sum(rate(rag_stage_duration_seconds_bucket[5m])) by (le, stage))",
+          "legendFormat": "P95 {{stage}} latency"
+        }
+      ]
+    },
+    {
+      "id": 8,
+      "title": "Application Logs (Grafana Loki with OpenTelemetry trace_id)",
+      "type": "logs",
+      "gridPos": { "h": 10, "w": 24, "x": 0, "y": 13 },
+      "datasource": { "type": "loki", "uid": "loki" },
+      "targets": [
+        {
+          "expr": "{application=~\".+\"}"
+        }
+      ]
+    }
+  ]
+}
